@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-flash — Flashcard Tiếng Anh, Quiz &amp; Sắp Xếp A–Z</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">E-flash</h1>
+          <p class="brand-subtitle">Flashcard Tiếng Anh • Quiz • Phân loại &amp; Sắp xếp A–Z</p>
+        </div>
+      </div>
+
+      <div class="topbar-stats">
+        <div class="stat-pill" title="Tổng số từ vựng">
+          <span class="stat-label">Tổng từ:</span>
+          <strong id="statTotal">0</strong>
+        </div>
+        <div class="stat-pill stat-pill-new" title="Từ bạn tự thêm">
+          <span class="stat-label">Từ mới thêm:</span>
+          <strong id="statNew">0</strong>
+        </div>
+        <div class="stat-pill stat-pill-mastered" title="Số từ đã thuộc">
+          <span class="stat-label">Đã thuộc:</span>
+          <strong id="statMastered">0</strong>
+        </div>
+        <button id="authStatusBtn" class="user-pill-btn" type="button" title="Tài khoản học tập">
+          <span id="authAvatar" class="user-avatar">K</span>
+          <span id="authDisplayName" class="user-name">Đăng nhập</span>
+        </button>
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng / Tối">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      <button class="nav-tab active" data-tab="flashcards" type="button">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="16" height="14" rx="2" />
+          <path d="M6 2h14a2 2 0 0 1 2 2v12" />
+        </svg>
+        <span>Flashcard</span>
+      </button>
+      <button class="nav-tab" data-tab="quiz" type="button">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+        <span>Quiz Kiểm Tra</span>
+      </button>
+      <button class="nav-tab" data-tab="vocabulary" type="button">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="16" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+        </svg>
+        <span>Thêm &amp; Quản Lý Từ</span>
+      </button>
+      <button class="nav-tab" data-tab="sorter" type="button">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h7" />
+          <path d="M3 12h10" />
+          <path d="M3 18h13" />
+          <path d="M18 4v16" />
+          <path d="m15 17 3 3 3-3" />
+        </svg>
+        <span>Tiện Ích A–Z</span>
+      </button>
+      <button class="nav-tab" data-tab="progress" type="button">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
+        </svg>
+        <span>Tiến Độ Ngày</span>
+      </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: FLASHCARDS -->
+      <section id="tab-flashcards" class="tab-panel active" aria-label="Học Flashcard">
+        <div class="panel-toolbar">
+          <div class="toolbar-group">
+            <label for="fcFilterSelect">Bộ lọc:</label>
+            <select id="fcFilterSelect" class="select-input">
+              <option value="all">Tất cả từ vựng</option>
+              <option value="new">Chỉ từ mới thêm</option>
+              <option value="learning">Cần ôn lại (Chưa thuộc)</option>
+              <option value="mastered">Đã thuộc</option>
+            </select>
+
+            <label for="fcTopicSelect">Chủ đề:</label>
+            <select id="fcTopicSelect" class="select-input"></select>
+
+            <label for="fcOrderSelect">Thứ tự:</label>
+            <select id="fcOrderSelect" class="select-input">
+              <option value="az">A → Z (Bảng chữ cái)</option>
+              <option value="za">Z → A</option>
+              <option value="newest">Mới thêm gần nhất</option>
+              <option value="shuffle">Ngẫu nhiên (Shuffle)</option>
+            </select>
+
+            <button id="fcShuffleBtn" class="btn btn-secondary btn-sm" type="button">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 3 21 3 21 8" />
+                <line x1="4" y1="20" x2="21" y2="3" />
+                <polyline points="21 16 21 21 16 21" />
+                <line x1="15" y1="15" x2="21" y2="21" />
+                <line x1="4" y1="4" x2="9" y2="9" />
+              </svg>
+              <span>Trộn thẻ</span>
+            </button>
+          </div>
+
+          <div class="toolbar-group">
+            <span id="fcCounter" class="counter-badge">0 / 0</span>
+          </div>
+        </div>
+
+        <div id="fcEmptyState" class="empty-state hidden">
+          <div class="empty-icon">📭</div>
+          <h3>Không có thẻ nào trong bộ lọc này</h3>
+          <p>Hãy chuyển bộ lọc khác hoặc thêm từ vựng tiếng Anh mới để bắt đầu học.</p>
+          <button class="btn btn-primary" type="button" data-goto-tab="vocabulary">+ Thêm từ mới ngay</button>
+        </div>
+
+        <div id="fcStage" class="flashcard-stage">
+          <div class="flashcard-wrapper">
+            <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Nhấn để lật thẻ flashcard">
+              <!-- Front -->
+              <div class="flashcard-face flashcard-front">
+                <div class="card-top-row">
+                  <div class="card-badges">
+                    <span id="fcTopicBadge" class="badge badge-topic">Environment</span>
+                    <span id="fcPosBadge" class="badge badge-pos">noun</span>
+                    <span id="fcNewBadge" class="badge badge-new hidden">Mới thêm</span>
+                    <span id="fcStatusBadge" class="badge badge-learning">Đang học</span>
+                  </div>
+                  <button id="fcSpeakBtn" class="speak-btn" type="button" title="Nghe phát âm tiếng Anh (Phím S)" aria-label="Nghe phát âm">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </svg>
+                    <span>Nghe</span>
+                  </button>
+                </div>
+
+                <div class="card-center">
+                  <img id="fcImage" class="fc-card-image hidden" alt="Ảnh minh họa từ vựng" />
+                  <div id="fcWord" class="fc-word">Word</div>
+                  <div id="fcPhonetic" class="fc-phonetic">/wɜːrd/</div>
+                </div>
+
+                <div class="card-bottom-hint">
+                  Nhấn vào thẻ hoặc phím <kbd>Space</kbd> để xem nghĩa
+                </div>
+              </div>
+
+              <!-- Back -->
+              <div class="flashcard-face flashcard-back">
+                <div class="card-top-row">
+                  <div class="card-badges">
+                    <span id="fcBackWord" class="badge badge-pos">Word</span>
+                  </div>
+                  <button id="fcSpeakBackBtn" class="speak-btn" type="button" title="Nghe phát âm" aria-label="Nghe phát âm">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </svg>
+                    <span>Nghe</span>
+                  </button>
+                </div>
+
+                <div class="card-center">
+                  <div id="fcMeaning" class="fc-meaning">Nghĩa tiếng Việt</div>
+                  <div id="fcExample" class="fc-example hidden"></div>
+                </div>
+
+                <div class="card-bottom-hint">
+                  Nhấn <kbd>Space</kbd> để lật lại • <kbd>←</kbd> <kbd>→</kbd> chuyển thẻ
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flashcard-controls">
+            <button id="fcPrevBtn" class="btn btn-secondary" type="button">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              <span>Trước</span>
+            </button>
+
+            <div class="mastery-actions">
+              <button id="fcReviewBtn" class="btn btn-amber" type="button" title="Đánh dấu cần ôn lại (Phím 1)">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="1 4 1 10 7 10" />
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                </svg>
+                <span>Cần ôn lại</span>
+              </button>
+              <button id="fcMasteredBtn" class="btn btn-emerald" type="button" title="Đánh dấu đã thuộc (Phím 2)">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+                <span>Đã thuộc</span>
+              </button>
+            </div>
+
+            <button id="fcNextBtn" class="btn btn-secondary" type="button">
+              <span>Tiếp</span>
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: QUIZ -->
+      <section id="tab-quiz" class="tab-panel" aria-label="Kiểm tra Quiz">
+        <!-- Quiz Setup -->
+        <div id="quizSetupCard" class="card quiz-setup-card">
+          <div class="card-header">
+            <h2>⚡ Tạo bài Quiz Flashcard Tiếng Anh</h2>
+            <p>Kiểm tra trí nhớ từ vựng bằng trắc nghiệm hoặc gõ từ tiếng Anh.</p>
+          </div>
+
+          <div class="quiz-options-grid">
+            <div class="form-group">
+              <label for="quizSourceSelect">Nguồn từ vựng</label>
+              <select id="quizSourceSelect" class="select-input">
+                <option value="all">Tất cả từ vựng</option>
+                <option value="new">Chỉ từ mới tự thêm</option>
+                <option value="learning">Từ chưa thuộc (Cần ôn)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="quizTopicSelect">Lĩnh vực / Chủ đề</label>
+              <select id="quizTopicSelect" class="select-input"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="quizModeSelect">Hình thức Quiz</label>
+              <select id="quizModeSelect" class="select-input">
+                <option value="en-vi">Nhìn Tiếng Anh → Chọn nghĩa Tiếng Việt</option>
+                <option value="vi-en">Nhìn Tiếng Việt → Chọn từ Tiếng Anh</option>
+                <option value="typing">Nhìn Tiếng Việt → Gõ từ Tiếng Anh</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="quizCountSelect">Số lượng câu hỏi</label>
+              <select id="quizCountSelect" class="select-input">
+                <option value="5">5 câu</option>
+                <option value="10" selected>10 câu</option>
+                <option value="20">20 câu</option>
+                <option value="all">Tất cả từ đang chọn</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="quizOrderSelect">Thứ tự câu hỏi</label>
+              <select id="quizOrderSelect" class="select-input">
+                <option value="shuffle">Ngẫu nhiên</option>
+                <option value="az">Theo thứ tự A → Z</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="quizWarning" class="inline-alert hidden"></div>
+
+          <div class="quiz-start-row">
+            <button id="startQuizBtn" class="btn btn-primary btn-lg" type="button">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span>Bắt đầu Quiz</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Active -->
+        <div id="quizActiveCard" class="card quiz-active-card hidden">
+          <div class="quiz-progress-header">
+            <div class="quiz-progress-meta">
+              <span id="quizProgressText">Câu 1 / 10</span>
+              <span id="quizStreakBadge" class="badge badge-new">🔥 Chuỗi đúng: 0</span>
+              <span id="quizScoreBadge" class="badge badge-mastered">Điểm: 0</span>
+            </div>
+            <div class="quiz-header-actions">
+              <button id="quizSfxToggleBtn" class="btn btn-ghost btn-sm" type="button" title="Bật/tắt âm thanh hiệu ứng">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                <span>Âm thanh</span>
+              </button>
+              <button id="quitQuizBtn" class="btn btn-ghost btn-sm" type="button">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+                <span>Thoát</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div id="quizProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+
+          <div id="quizStreakBanner" class="quiz-streak-banner hidden" aria-live="polite"></div>
+
+          <div class="quiz-question-box">
+            <div class="quiz-prompt-row">
+              <span id="quizTopicBadge" class="badge badge-topic">Topic</span>
+              <span id="quizDirectionHint" class="quiz-direction">Chọn nghĩa đúng của từ sau:</span>
+              <button id="quizSpeakBtn" class="speak-btn btn-sm" type="button">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </svg>
+                <span>Nghe từ</span>
+              </button>
+            </div>
+            <h3 id="quizQuestionWord" class="quiz-question-word">Example</h3>
+            <div id="quizQuestionSub" class="quiz-question-sub"></div>
+          </div>
+
+          <!-- Multiple choice options -->
+          <div id="quizChoicesGrid" class="quiz-choices-grid"></div>
+
+          <!-- Typing mode -->
+          <form id="quizTypingForm" class="quiz-typing-form hidden">
+            <input
+              id="quizTypingInput"
+              type="text"
+              class="text-input quiz-typing-input"
+              placeholder="Nhập từ tiếng Anh tương ứng..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="btn btn-primary" type="submit">Kiểm tra</button>
+          </form>
+
+          <div id="quizFeedback" class="quiz-feedback hidden"></div>
+
+          <div class="quiz-footer-actions">
+            <button id="quizNextBtn" class="btn btn-primary hidden" type="button">Câu tiếp theo →</button>
+          </div>
+        </div>
+
+        <!-- Quiz Summary -->
+        <div id="quizResultCard" class="card quiz-result-card hidden">
+          <div class="result-hero">
+            <div id="quizResultEmoji" class="result-emoji">🎉</div>
+            <h2>Hoàn thành bài Quiz!</h2>
+            <p id="quizResultSubtitle">Bạn trả lời đúng 8 / 10 câu (80%)</p>
+          </div>
+
+          <div class="result-stats-row">
+            <div class="result-stat">
+              <span>Đúng</span>
+              <strong id="resCorrect" class="text-emerald">0</strong>
+            </div>
+            <div class="result-stat">
+              <span>Sai</span>
+              <strong id="resWrong" class="text-rose">0</strong>
+            </div>
+            <div class="result-stat">
+              <span>Độ chính xác</span>
+              <strong id="resAccuracy">0%</strong>
+            </div>
+            <div class="result-stat">
+              <span>Chuỗi cao nhất</span>
+              <strong id="resBestStreak">0</strong>
+            </div>
+          </div>
+
+          <div id="quizMissedSection" class="missed-section hidden">
+            <h4>Các từ cần ôn lại</h4>
+            <ul id="quizMissedList" class="missed-list"></ul>
+          </div>
+
+          <div id="quizReviewSection" class="quiz-review-section hidden">
+            <h4>Chi tiết bài Quiz vừa làm</h4>
+            <ul id="quizReviewList" class="quiz-review-list"></ul>
+          </div>
+
+          <div class="result-actions">
+            <button id="toggleReviewQuizBtn" class="btn btn-secondary" type="button">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span>Xem lại Quiz</span>
+            </button>
+            <button id="retryMissedBtn" class="btn btn-amber hidden" type="button">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              <span>Quiz lại các từ sai</span>
+            </button>
+            <button id="restartQuizBtn" class="btn btn-primary" type="button">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span>Làm bài Quiz mới</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ADD & MANAGE VOCABULARY -->
+      <section id="tab-vocabulary" class="tab-panel" aria-label="Thêm và Quản lý từ vựng">
+        <div class="vocab-layout">
+          <!-- Left: Add Form -->
+          <div class="vocab-forms-col">
+            <div class="card">
+              <div class="card-header-inline">
+                <h2>➕ Thêm từ vựng mới</h2>
+                <label class="toggle-switch" title="Tự động sắp xếp từ mới vào đúng vị trí A-Z">
+                  <input id="autoSortToggle" type="checkbox" checked />
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-label">Tự động xếp A→Z</span>
+                </label>
+              </div>
+
+              <form id="addWordForm" class="stack-form">
+                <div class="form-group">
+                  <label for="inputWord">Từ tiếng Anh <span class="required">*</span></label>
+                  <input id="inputWord" type="text" class="text-input" placeholder="Ví dụ: resilient" required autocomplete="off" />
+                </div>
+
+                <div class="form-group">
+                  <label for="inputMeaning">Nghĩa tiếng Việt <span class="required">*</span></label>
+                  <input id="inputMeaning" type="text" class="text-input" placeholder="Ví dụ: kiên cường, bền bỉ" required />
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="inputPhonetic">Phiên âm (tuỳ chọn)</label>
+                    <input id="inputPhonetic" type="text" class="text-input" placeholder="/rɪˈzɪliənt/" />
+                  </div>
+                  <div class="form-group">
+                    <label for="inputPos">Loại từ</label>
+                    <select id="inputPos" class="select-input">
+                      <option value="noun">noun (Danh từ)</option>
+                      <option value="verb">verb (Động từ)</option>
+                      <option value="adj">adj (Tính từ)</option>
+                      <option value="adv">adv (Trạng từ)</option>
+                      <option value="phrase">phrase (Cụm từ)</option>
+                      <option value="other">Khác</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-with-action">
+                    <label for="inputTopic">Chủ đề / Lĩnh vực</label>
+                    <button id="quickAddTopicBtn" class="link-btn" type="button">+ Thêm chủ đề mới</button>
+                  </div>
+                  <select id="inputTopic" class="select-input"></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="inputExample">Câu ví dụ (tuỳ chọn)</label>
+                  <input id="inputExample" type="text" class="text-input" placeholder="Ví dụ: She is resilient in tough times." />
+                </div>
+
+                <div class="form-group">
+                  <label>Ảnh minh họa cho thẻ (tuỳ chọn)</label>
+                  <div class="card-img-picker">
+                    <label class="btn btn-secondary btn-sm file-btn">
+                      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                      </svg>
+                      <span>Chọn ảnh</span>
+                      <input id="inputWordImage" type="file" accept="image/*" hidden />
+                    </label>
+                    <div id="inputImgPreviewWrap" class="img-mini-preview hidden">
+                      <img id="inputImgPreview" alt="Xem trước ảnh thẻ" />
+                      <button id="clearInputImgBtn" class="img-remove-btn" type="button" title="Xóa ảnh">✕</button>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  <span>Thêm vào Flashcard</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Add Vocabulary From Image (OCR) -->
+            <div class="card">
+              <div class="card-header">
+                <h3>
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  <span>Thêm từ vựng bằng ảnh (OCR)</span>
+                </h3>
+                <p>Chọn ảnh, kéo thả hoặc dán ảnh (<kbd>Ctrl+V</kbd>) chứa từ tiếng Anh để quét tự động hoặc gán ảnh minh họa.</p>
+              </div>
+
+              <div id="ocrDropzone" class="ocr-dropzone" tabindex="0">
+                <input id="ocrImageInput" type="file" accept="image/*" hidden />
+                <div id="ocrEmptyPrompt" class="ocr-empty-prompt">
+                  <svg class="svg-icon svg-icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                  </svg>
+                  <span>Nhấn để chọn ảnh từ máy hoặc dán ảnh chụp màn hình</span>
+                </div>
+                <div id="ocrPreviewWrap" class="ocr-preview-wrap hidden">
+                  <img id="ocrPreviewImg" alt="Ảnh từ vựng tải lên" />
+                  <button id="clearOcrImgBtn" class="img-remove-btn" type="button" title="Xóa ảnh">✕</button>
+                </div>
+              </div>
+
+              <div id="ocrActionsRow" class="ocr-actions-row hidden">
+                <button id="runOcrBtn" class="btn btn-primary btn-sm" type="button">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                    <line x1="7" y1="12" x2="17" y2="12" />
+                  </svg>
+                  <span>Quét chữ trong ảnh (OCR)</span>
+                </button>
+                <button id="useOcrImgForCardBtn" class="btn btn-secondary btn-sm" type="button">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                  </svg>
+                  <span>Gắn ảnh này vào thẻ mới</span>
+                </button>
+              </div>
+
+              <div id="ocrProgressWrap" class="ocr-progress-wrap hidden">
+                <div class="progress-track" style="margin-bottom: 0.35rem;">
+                  <div id="ocrProgressBar" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <span id="ocrStatusText" class="muted-text" style="font-size: 0.8rem;">Đang nhận diện chữ...</span>
+              </div>
+
+              <div id="ocrResultWrap" class="hidden" style="margin-top: 0.75rem;">
+                <div class="form-group" style="margin-bottom: 0.6rem;">
+                  <label for="ocrTopicSelect">Chủ đề cho các từ quét được:</label>
+                  <select id="ocrTopicSelect" class="select-input"></select>
+                </div>
+                <div class="form-group">
+                  <label for="ocrExtractedText">Từ vựng nhận diện được (có thể sửa lại theo dạng <code>word - nghĩa</code>):</label>
+                  <textarea id="ocrExtractedText" class="textarea-input" rows="4" placeholder="Từ tiếng Anh quét từ ảnh sẽ hiện ở đây..."></textarea>
+                </div>
+                <button id="ocrSaveBtn" class="btn btn-emerald btn-full" type="button" style="margin-top: 0.6rem;">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Lưu từ quét được vào Flashcard</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bulk Add -->
+            <div class="card">
+              <div class="card-header">
+                <h3>📥 Thêm nhanh nhiều từ cùng lúc</h3>
+                <p>Mỗi dòng một từ: <code>word - nghĩa</code> hoặc <code>word - nghĩa | chủ đề</code></p>
+              </div>
+              <div class="form-group" style="margin-bottom: 0.65rem;">
+                <label for="bulkTopicSelect">Chủ đề mặc định cho danh sách</label>
+                <select id="bulkTopicSelect" class="select-input"></select>
+              </div>
+              <textarea
+                id="bulkAddTextarea"
+                class="textarea-input"
+                rows="4"
+                placeholder="ecosystem - hệ sinh thái&#10;optimistic - lạc quan | Character&#10;recycle - tái chế"
+              ></textarea>
+              <div class="bulk-actions">
+                <button id="bulkAddBtn" class="btn btn-secondary btn-full" type="button">
+                  Thêm &amp; Tự động sắp xếp A→Z
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Word List -->
+          <div class="card vocab-list-card">
+            <div class="vocab-list-header">
+              <div>
+                <h2>📚 Danh sách từ vựng (<span id="vocabVisibleCount">0</span>)</h2>
+                <p id="sortModeNotice" class="muted-text">Đang bật tự động sắp xếp theo thứ tự a, b, c, d, e, f...</p>
+              </div>
+              <div class="vocab-io-actions">
+                <button id="sortNowBtn" class="btn btn-primary btn-sm" type="button">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 5h10" />
+                    <path d="M11 9h7" />
+                    <path d="M11 13h4" />
+                    <path d="m3 17 3 3 3-3" />
+                    <path d="M6 18V4" />
+                  </svg>
+                  <span>Xếp A→Z ngay</span>
+                </button>
+                <button id="exportJsonBtn" class="btn btn-secondary btn-sm" type="button">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Xuất JSON</span>
+                </button>
+                <label class="btn btn-secondary btn-sm file-btn">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span>Nhập JSON</span>
+                  <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
+                </label>
+                <button id="resetSampleBtn" class="btn btn-ghost btn-sm" type="button" title="Khôi phục bộ từ mẫu">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1 4 1 10 7 10" />
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                  </svg>
+                  <span>Mẫu</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="vocab-filters-bar vocab-filters-bar-4">
+              <input id="vocabSearchInput" type="search" class="text-input" placeholder="🔍 Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..." />
+              <select id="vocabTopicSelect" class="select-input"></select>
+              <select id="vocabScopeSelect" class="select-input">
+                <option value="all">Tất cả từ</option>
+                <option value="new">Chỉ từ mới thêm</option>
+                <option value="learning">Chưa thuộc</option>
+                <option value="mastered">Đã thuộc</option>
+              </select>
+              <select id="vocabSortSelect" class="select-input">
+                <option value="az">Thứ tự: A → Z</option>
+                <option value="za">Thứ tự: Z → A</option>
+                <option value="newest">Mới thêm trước</option>
+              </select>
+            </div>
+
+            <!-- Alphabet quick bar -->
+            <div id="vocabAlphaBar" class="alpha-bar" aria-label="Lọc nhanh theo chữ cái đầu"></div>
+
+            <div id="vocabListContainer" class="vocab-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: A-Z SORTER UTILITY -->
+      <section id="tab-sorter" class="tab-panel" aria-label="Tiện ích tự động sắp xếp từ mới theo A-Z">
+        <div class="sorter-grid">
+          <!-- Left: Newly Added Auto-Sorted Live Feed -->
+          <div class="card">
+            <div class="card-header-inline">
+              <div>
+                <h2>🔤 Từ tiếng Anh mới thêm (Sắp xếp A–Z)</h2>
+                <p class="muted-text">Mọi từ mới bạn thêm vào Flashcard sẽ tự động được xếp theo thứ tự a, b, c, d, e, f...</p>
+              </div>
+              <label class="toggle-switch">
+                <input id="autoSortMirrorToggle" type="checkbox" checked />
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">Auto A→Z</span>
+              </label>
+            </div>
+
+            <div class="sorter-toolbar">
+              <div class="sorter-pills">
+                <button id="sorterShowNewBtn" class="btn btn-primary btn-sm" type="button">Chỉ từ mới thêm</button>
+                <button id="sorterShowAllBtn" class="btn btn-secondary btn-sm" type="button">Tất cả từ trong kho</button>
+                <select id="sorterTopicSelect" class="select-input select-sm"></select>
+              </div>
+              <div class="sorter-pills">
+                <button id="sorterDirAzBtn" class="btn btn-secondary btn-sm active-pill" type="button">A → Z</button>
+                <button id="sorterDirZaBtn" class="btn btn-secondary btn-sm" type="button">Z → A</button>
+                <button id="sorterCopyBtn" class="btn btn-secondary btn-sm" type="button">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Sao chép danh sách</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="sorterAlphaJump" class="alpha-bar"></div>
+            <div id="sorterGroupedList" class="sorter-grouped-list"></div>
+          </div>
+
+          <!-- Right: Quick Word Sorter Scratchpad -->
+          <div class="card">
+            <div class="card-header">
+              <h2>⚡ Tiện ích sắp xếp nhanh danh sách từ mới</h2>
+              <p>Dán các từ tiếng Anh mới (mỗi dòng một từ, có thể kèm nghĩa <code>word - nghĩa</code>) để tự động sắp xếp theo thứ tự <strong>a, b, c, d, e, f...</strong> ngay lập tức hoặc lưu thẳng vào Flashcard.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="scratchInput">Danh sách từ mới cần sắp xếp:</label>
+              <textarea
+                id="scratchInput"
+                class="textarea-input"
+                rows="8"
+                placeholder="Nhập hoặc dán các từ tiếng Anh lộn xộn vào đây, ví dụ:&#10;umbrella - cái ô&#10;banana - quả chuối&#10;dolphin - cá heo&#10;apple - quả táo&#10;elephant - con voi&#10;cat - con mèo"
+              ></textarea>
+            </div>
+
+            <div class="scratch-options-row">
+              <label class="checkbox-inline">
+                <input id="scratchDedupCheck" type="checkbox" checked />
+                <span>Loại bỏ từ trùng lặp</span>
+              </label>
+              <label class="checkbox-inline">
+                <input id="scratchAutoLiveCheck" type="checkbox" checked />
+                <span>Tự động xếp ngay khi gõ/dán</span>
+              </label>
+            </div>
+
+            <div class="scratch-actions">
+              <button id="scratchSortAzBtn" class="btn btn-primary" type="button">Sắp xếp A → Z</button>
+              <button id="scratchSortZaBtn" class="btn btn-secondary" type="button">Sắp xếp Z → A</button>
+              <button id="scratchDemoBtn" class="btn btn-ghost" type="button">Thử dữ liệu mẫu</button>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+              <div class="card-header-inline" style="margin-bottom: 0.4rem;">
+                <label for="scratchOutput">Kết quả đã sắp xếp (<span id="scratchCount">0</span> từ):</label>
+                <button id="scratchCopyResultBtn" class="btn btn-secondary btn-sm" type="button">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Copy kết quả</span>
+                </button>
+              </div>
+              <textarea id="scratchOutput" class="textarea-input scratch-output" rows="8" readonly placeholder="Kết quả theo thứ tự a, b, c, d, e, f... sẽ hiện ở đây"></textarea>
+            </div>
+
+            <div class="form-group" style="margin-top: 0.75rem;">
+              <label for="scratchTopicSelect">Gán chủ đề khi lưu vào Flashcard:</label>
+              <select id="scratchTopicSelect" class="select-input"></select>
+            </div>
+
+            <button id="scratchSaveToDeckBtn" class="btn btn-emerald btn-full" type="button" style="margin-top: 0.75rem;">
+              ➕ Lưu danh sách đã xếp vào Flashcard
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: DAILY PROGRESS & TOPIC STATS -->
+      <section id="tab-progress" class="tab-panel" aria-label="Thống kê tiến độ theo ngày">
+        <div class="progress-kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Hoạt động hôm nay</div>
+            <div class="kpi-value-row">
+              <strong id="kpiTodayActions">0</strong>
+              <span id="kpiGoalTarget" class="muted-text">/ 10 mục tiêu</span>
+            </div>
+            <div class="progress-track kpi-track">
+              <div id="kpiGoalBar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="kpiGoalStatus" class="kpi-sub">Hãy học hoặc làm Quiz để hoàn thành mục tiêu hôm nay!</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-label">Chuỗi ngày học liên tiếp</div>
+            <div class="kpi-value-row">
+              <strong id="kpiDayStreak">0 ngày</strong>
+              <span>🔥</span>
+            </div>
+            <div id="kpiBestDayStreak" class="kpi-sub">Ngày hoạt động nhiều nhất: 0 lượt</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-label">Kết quả hôm nay</div>
+            <div class="kpi-value-row">
+              <strong id="kpiTodayQuizAcc">--</strong>
+            </div>
+            <div id="kpiTodayDetail" class="kpi-sub">0 từ mới • 0 lượt thẻ • 0 câu Quiz</div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-label">Mức độ thuộc kho từ</div>
+            <div class="kpi-value-row">
+              <strong id="kpiMasteryPct">0%</strong>
+            </div>
+            <div id="kpiMasteryDetail" class="kpi-sub">0 / 0 từ đã thuộc</div>
+          </div>
+        </div>
+
+        <div class="progress-main-grid">
+          <!-- Activity Chart -->
+          <div class="card">
+            <div class="card-header-inline">
+              <div>
+                <h2>📈 Biểu đồ học tập theo ngày</h2>
+                <p class="muted-text">Tổng hợp số từ mới thêm, lượt ôn Flashcard và câu Quiz mỗi ngày</p>
+              </div>
+              <div class="sorter-pills">
+                <select id="dailyGoalSelect" class="select-input select-sm" title="Mục tiêu hoạt động mỗi ngày">
+                  <option value="5">Mục tiêu: 5/ngày</option>
+                  <option value="10" selected>Mục tiêu: 10/ngày</option>
+                  <option value="20">Mục tiêu: 20/ngày</option>
+                  <option value="30">Mục tiêu: 30/ngày</option>
+                </select>
+                <button id="chartRange7Btn" class="btn btn-primary btn-sm" type="button">7 ngày</button>
+                <button id="chartRange14Btn" class="btn btn-secondary btn-sm" type="button">14 ngày</button>
+              </div>
+            </div>
+
+            <div id="dailyChartBars" class="daily-chart"></div>
+          </div>
+
+          <!-- Topic Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <h2>🏷️ Tiến độ theo Lĩnh vực (Topics)</h2>
+              <p>Theo dõi số từ đã thuộc trên từng chủ đề và ôn tập nhanh.</p>
+            </div>
+            <div id="topicStatsList" class="topic-stats-list"></div>
+          </div>
+        </div>
+
+        <!-- Daily History Table -->
+        <div class="card" style="margin-top: 1.25rem;">
+          <div class="card-header">
+            <h2>🗓️ Nhật ký học tập từng ngày</h2>
+            <p>Chi tiết từ vựng mới, lượt ôn thẻ và điểm Quiz theo từng ngày.</p>
+          </div>
+          <div class="table-scroll">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Ngày</th>
+                  <th>Từ mới thêm</th>
+                  <th>Ôn Flashcard</th>
+                  <th>Quiz (Đúng / Tổng)</th>
+                  <th>Streak cao nhất</th>
+                  <th>Mục tiêu ngày</th>
+                </tr>
+              </thead>
+              <tbody id="dailyHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Word Modal -->
+  <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="editModalTitle">✏️ Chỉnh sửa từ vựng</h3>
+        <button id="closeEditModalBtn" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <form id="editWordForm" class="stack-form">
+        <input id="editId" type="hidden" />
+        <div class="form-group">
+          <label for="editWord">Từ tiếng Anh <span class="required">*</span></label>
+          <input id="editWord" type="text" class="text-input" required />
+        </div>
+        <div class="form-group">
+          <label for="editMeaning">Nghĩa tiếng Việt <span class="required">*</span></label>
+          <input id="editMeaning" type="text" class="text-input" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editPhonetic">Phiên âm</label>
+            <input id="editPhonetic" type="text" class="text-input" />
+          </div>
+          <div class="form-group">
+            <label for="editPos">Loại từ</label>
+            <select id="editPos" class="select-input">
+              <option value="noun">noun</option>
+              <option value="verb">verb</option>
+              <option value="adj">adj</option>
+              <option value="adv">adv</option>
+              <option value="phrase">phrase</option>
+              <option value="other">other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editTopic">Chủ đề / Lĩnh vực</label>
+          <select id="editTopic" class="select-input"></select>
+        </div>
+        <div class="form-group">
+          <label for="editExample">Câu ví dụ</label>
+          <input id="editExample" type="text" class="text-input" />
+        </div>
+        <div class="form-group">
+          <label>Ảnh minh họa (tuỳ chọn)</label>
+          <div class="card-img-picker">
+            <label class="btn btn-secondary btn-sm file-btn">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>Đổi ảnh</span>
+              <input id="editWordImage" type="file" accept="image/*" hidden />
+            </label>
+            <div id="editImgPreviewWrap" class="img-mini-preview hidden">
+              <img id="editImgPreview" alt="Xem trước ảnh sửa" />
+              <button id="clearEditImgBtn" class="img-remove-btn" type="button" title="Xóa ảnh">✕</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelEditBtn" class="btn btn-secondary" type="button">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth / Account Modal -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="authModalTitle">👤 Tài khoản học tập</h3>
+        <button id="closeAuthModalBtn" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+
+      <!-- Logged-out View -->
+      <div id="authGuestView">
+        <div class="auth-mode-tabs">
+          <button id="authTabLoginBtn" class="btn btn-primary btn-sm" type="button">Đăng nhập</button>
+          <button id="authTabRegisterBtn" class="btn btn-secondary btn-sm" type="button">Đăng ký tài khoản</button>
+        </div>
+
+        <form id="loginForm" class="stack-form">
+          <div class="form-group">
+            <label for="loginUsername">Tên đăng nhập <span class="required">*</span></label>
+            <input id="loginUsername" type="text" class="text-input" placeholder="Ví dụ: minh_anh" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Mật khẩu <span class="required">*</span></label>
+            <input id="loginPassword" type="password" class="text-input" placeholder="Nhập mật khẩu" required autocomplete="current-password" />
+          </div>
+          <div id="loginError" class="inline-alert hidden"></div>
+          <button type="submit" class="btn btn-primary btn-full">Đăng nhập</button>
+        </form>
+
+        <form id="registerForm" class="stack-form hidden">
+          <div class="form-group">
+            <label for="regDisplayName">Tên hiển thị <span class="required">*</span></label>
+            <input id="regDisplayName" type="text" class="text-input" placeholder="Ví dụ: Minh Anh" required />
+          </div>
+          <div class="form-group">
+            <label for="regUsername">Tên đăng nhập <span class="required">*</span></label>
+            <input id="regUsername" type="text" class="text-input" placeholder="Viết liền không dấu (VD: minhanh)" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Mật khẩu (tối thiểu 4 ký tự) <span class="required">*</span></label>
+            <input id="regPassword" type="password" class="text-input" minlength="4" required autocomplete="new-password" />
+          </div>
+          <label class="checkbox-inline">
+            <input id="regMigrateGuestCheck" type="checkbox" checked />
+            <span>Chuyển toàn bộ từ vựng &amp; tiến độ hiện tại sang tài khoản mới</span>
+          </label>
+          <div id="registerError" class="inline-alert hidden"></div>
+          <button type="submit" class="btn btn-emerald btn-full">Tạo tài khoản &amp; Đăng nhập</button>
+        </form>
+
+        <p class="muted-text" style="margin-top: 0.9rem; font-size: 0.8rem;">
+          Mỗi tài khoản lưu riêng kho từ vựng, chủ đề và thống kê theo ngày trên trình duyệt (<code>localStorage</code>).
+        </p>
+      </div>
+
+      <!-- Logged-in View -->
+      <div id="authProfileView" class="hidden">
+        <div class="profile-summary-box">
+          <div id="profileBigAvatar" class="profile-big-avatar">M</div>
+          <div>
+            <h4 id="profileDisplayName">Minh Anh</h4>
+            <p id="profileUsernameMeta" class="muted-text">@minhanh</p>
+          </div>
+        </div>
+
+        <form id="profileUpdateForm" class="stack-form" style="margin-top: 1rem;">
+          <div class="form-group">
+            <label for="profileEditName">Đổi tên hiển thị</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input id="profileEditName" type="text" class="text-input" required />
+              <button type="submit" class="btn btn-secondary">Lưu</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="modal-actions" style="margin-top: 1.25rem; justify-content: space-between;">
+          <button id="logoutBtn" class="btn btn-danger-ghost" type="button">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Đăng xuất</span>
+          </button>
+          <button id="profileDoneBtn" class="btn btn-primary" type="button">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visual FX Overlay -->
+  <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+
+  <!-- Toast notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
